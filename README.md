@@ -1,15 +1,39 @@
-<<<<<<< HEAD
-# F1 Data Platform
+# 🏎️ F1 Data Platform
 
-A production-ready Formula 1 analytics pipeline built with Python, dbt, and PostgreSQL. This platform ingests F1 race data from the Jolpica Ergast API, transforms it through a layered dbt architecture, and provides analytics-ready models for race strategy insights.
+[![Built with dbt](https://img.shields.io/badge/Built%20with-dbt-orange.svg)](https://www.getdbt.com/)
+[![Tech Stack](https://img.shields.io/badge/Stack-Python%20%7C%20PostgreSQL-blue)](https://www.python.org/)
 
-## Features
+A production-ready **Formula 1 analytics pipeline** built on a modern ELT (Extract, Load, Transform) stack using **Python**, **dbt (data build tool)**, and **PostgreSQL**.
 
-- **Robust Data Ingestion**: Auto-retry logic, rate limiting, and error handling for reliable API data collection
-- **Professional Architecture**: Modular Python package with clean separation of concerns
-- **dbt Transformations**: Staging to Intermediate to Marts layered approach for analytical modeling
-- **Production-Ready**: Comprehensive logging, configuration management, and dependency handling
-- **Race Analytics**: Driver performance, stint analysis, pit stop strategy, and lap time insights
+This platform reliably ingests F1 race data from the Jolpica Ergast API, transforms it through a layered dbt architecture, and provides optimized, analytics-ready data models for deep race strategy insights.
+
+---
+
+## 🧭 Table of Contents
+
+* [✨ Features](#-features)
+* [🏗️ Architecture](#-architecture)
+* [🚀 Quick Start](#-quick-start)
+* [💾 Data Models](#-data-models)
+* [🛠️ Development & Testing](#%e2%9a%92%ef%b8%8f-development--testing)
+* [🔭 Future Scope](#-future-scope)
+* [🙏 Acknowledgments](#-acknowledgments)
+
+---
+
+## ✨ Features
+
+This project is built to be robust, professional, and analytically powerful:
+
+* **Robust Data Ingestion:** Implements **auto-retry logic** (exponential backoff) and **rate limiting** to ensure reliable data collection from the API.
+* **Professional Architecture:** Uses a **modular Python package** (`f1_pipeline/`) for clear separation of concerns in the Extract & Load (E&L) phase.
+* **Layered dbt Transformations:** Follows a strict **Staging → Intermediate → Marts** layered approach for traceable, maintainable, and progressive analytical modeling.
+* **Data Quality Assurance:** Comprehensive data quality checks implemented via **dbt testing** across all layers.
+* **Race Analytics Focus:** Produces models tailored for **driver performance**, **tire stint analysis**, **pit stop strategy**, and **lap time degradation**.
+
+---
+
+## 🏗️ Architecture
 
 ## Architecture
 
@@ -28,51 +52,63 @@ f1-data-platform/
 ├── macros/                         # dbt SQL utilities
 └── tests/                          # Data quality tests
 ```
+The pipeline separates data ingestion (Python) from data transformation (dbt/SQL), with **PostgreSQL** serving as the centralized data warehouse.
 
-## Quick Start
+### **Project Structure**
 
-### Prerequisites
+## **Key Python Components**
 
-- PostgreSQL (local, Docker, or cloud instance)
-- Python 3.10+
-- Conda or pip for dependency management
-- dbt for data transformations
+| Component | Path | Function |
+| :--- | :--- | :--- |
+| **API Client** | `f1_pipeline/ingestion/api_client.py` | Handles all HTTP requests with exponential backoff retry logic. |
+| **Data Transformer** | `f1_pipeline/ingestion/data_transformer.py` | Converts nested JSON to structured DataFrames. |
+| **Orchestrator** | `f1_pipeline/ingestion/orchestrator.py` | Coordinates multi-season data collection workflows. |
+| **Database Utilities** | `f1_pipeline/utils/` | Manages PostgreSQL connections and table operations. |
 
-### Installation
+---
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/sanctusgee/f1-data-platform
-   cd f1-data-platform
-   ```
+## 🚀 Quick Start
 
-2. **Create and activate environment**
-   ```bash
-   conda create -n f1-data-platform python=3.11
-   conda activate f1-data-platform
-   ```
+Follow these steps to set up the data platform locally and run the pipeline end-to-end.
 
-3. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   dbt deps
-   
-   # OR for development
-   pip install -e .
-   dbt deps
-   ```
+### **Prerequisites**
 
-4. **Create PostgreSQL database**
-   ```sql
-   CREATE DATABASE f1_analytics;
-   ```
+* **PostgreSQL** (local instance or Docker)
+* **Python 3.10+** (Conda/venv recommended)
+* **dbt**
 
-5. **Configure environment**
-   ```bash
-   cp .env.example .env
-   # Edit .env with your database credentials
-   ```
+### **Installation & Configuration**
 
+1.  **Clone the repository:**
+    ```bash
+    git clone [https://github.com/yashyegare/f1-data-analyzer](https://github.com/yashyegare/f1-data-analyzer)
+    cd f1-data-platform
+    ```
+
+2.  **Setup Environment & Dependencies:**
+    ```bash
+    # Create and activate environment
+    conda create -n f1-data-platform python=3.11
+    conda activate f1-data-platform
+    
+    # Install Python and dbt dependencies
+    pip install -r requirements.txt
+    pip install -e . # For development
+    dbt deps
+    ```
+
+3.  **Database and Environment Setup:**
+    ```sql
+    -- Create the target database in PostgreSQL
+    CREATE DATABASE f1_analytics;
+    ```
+    ```bash
+    # Configure environment variables
+    cp .env.example .env
+    # Edit .env with your PostgreSQL credentials (DB_USER, DB_PASSWORD, etc.)
+    ```
+
+    
 ### Configuration
 
 Create a `.env` file in the project root:
@@ -86,44 +122,62 @@ DB_USER=your_username
 DB_PASSWORD=your_password
 ```
 
-### Usage
+### **Usage**
 
-1. **Run data ingestion**
-   ```bash
-   python scripts/ingest_f1_data.py
-   ```
+The pipeline runs in two simple steps: Ingestion (Python) and Transformation (dbt).
 
-2. **Run dbt transformations**
-   ```bash
-   dbt run
-   ```
+1.  **Run Data Ingestion (E&L):** Fetches data from the Ergast API and loads it into your PostgreSQL raw tables.
+    ```bash
+    python scripts/ingest_f1_data.py
+    ```
 
-3. **View analytics data**
-   ```sql
-   SELECT * FROM mart_driver_race_summary LIMIT 10;
-   SELECT * FROM mart_stint_degradation_summary LIMIT 10;
-   ```
+2.  **Run dbt Transformations (T):** Executes all SQL models (`dbt run`), building clean, intermediate, and final analytical tables.
+    ```bash
+    dbt run
+    ```
 
-## Data Models
+3.  **View Analytics Data:** Connect a BI tool (like Superset) or query directly:
+    ```sql
+    SELECT * FROM mart_driver_race_summary LIMIT 10;
+    SELECT * FROM mart_stint_degradation_summary LIMIT 10;
+    ```
 
-### Staging Layer
-- `stg_lap_times`: Cleaned lap timing data with standardized formats
-- `stg_pit_stops`: Processed pit stop events with duration calculations
+---
 
-### Intermediate Layer
-- `int_stint_segmentation`: Tire stint identification and analysis
-- `int_driver_lap_deltas`: Lap time comparisons and delta calculations
-- `int_stint_degradation`: Tire performance degradation analysis
+## 💾 Data Models
 
-### Analytics Layer (Marts)
-- `mart_driver_race_summary`: Driver performance metrics by race
-- `mart_stint_summary`: Comprehensive stint analysis
-- `mart_qualifying_consistency`: Qualifying performance patterns
-- `mart_session_progression`: Session-by-session performance tracking
+The dbt layer is organized for clarity and analytical depth:
 
-## Development
+### **Analytics Layer (Marts)**
 
-### Project Structure
+These tables are the final product, optimized for reporting and analysis.
+
+| Model Name | Analytical Focus |
+| :--- | :--- |
+| `mart_driver_race_summary` | Driver performance metrics by race (overall pace, pit time). |
+| `mart_stint_summary` | Comprehensive analysis of every tire stint per race. |
+| `mart_qualifying_consistency` | Qualifying performance patterns and lap-to-lap variance. |
+| `mart_session_progression` | Session-by-session performance tracking. |
+
+### **Intermediate Layer**
+
+These models contain calculated business logic:
+
+* `int_stint_segmentation`: Tire stint identification and analysis.
+* `int_driver_lap_deltas`: Lap time comparisons and delta calculations.
+* `int_stint_degradation`: Tire performance degradation analysis.
+
+### **Staging Layer**
+
+These models perform initial cleaning of raw data:
+
+* `stg_lap_times`: Cleaned lap timing data with standardized formats.
+* `stg_pit_stops`: Processed pit stop events with duration calculations.
+
+---
+
+## 🛠️ Development & Testing
+
 
 The platform follows professional Python packaging standards with clear separation of concerns:
 
@@ -146,87 +200,26 @@ The platform follows professional Python packaging standards with clear separati
 3. Update orchestrator to include new data types
 4. Create corresponding dbt staging models
 
-## Performance
+### **Performance Metrics**
 
-- **Ingestion Rate**: ~4 requests/second (API limit compliant)
-- **Data Volume**: 700+ lap records, 600+ pit stops per season
-- **Transformation Speed**: Complete dbt run in under 2 seconds
-- **Error Handling**: Exponential backoff with 5 retry attempts
+The platform is designed for efficiency:
 
-## Testing
+* **Ingestion Rate**: ~4 requests/second (API limit compliant).
+* **Data Volume**: Handles 700+ lap records, 600+ pit stops per season.
+* **Transformation Speed**: Complete dbt run typically in under 2 seconds.
 
-This project uses dbt's built-in testing framework to ensure data quality and model integrity.
+### **Testing Methodology**
 
-### Running Tests
+Data quality is enforced using dbt's testing framework (`dbt test`):
+
+* **Schema tests**: Data validation (`not null`, `unique values`, `accepted ranges`).
+* **Custom tests**: Validation of complex business logic (e.g., stint segmentation logic).
+
+#### **Running Tests**
 
 ```bash
-# Install dependencies (required for first-time setup)
-dbt deps
-
 # Run all tests
 dbt test
 
 # Run tests for specific models
-dbt test --select stg_lap_times
 dbt test --select mart_qualifying_consistency
-
-# Run only staging tests
-dbt test --select staging.*
-
-# Run tests and see detailed output
-dbt test --verbose
-```
-
-### Test Types
-
-- **Schema tests**: Data validation (not null, unique values, accepted ranges)
-- **Custom tests**: Business logic validation (e.g., stint segmentation logic)
-- **dbt_utils tests**: Advanced validations using the dbt_utils package
-
-
-### Troubleshooting
-
-If tests fail:
-1. Check the compiled SQL in `target/compiled/` for the specific test
-2. Run the failing query directly in your database to investigate
-3. Adjust test parameters in `schema.yml` files if needed
-
-Tests should pass after running `dbt run` to ensure all models are built with the latest data.
-
-## Documentation
-
-- **Part 1: API Selection** - Choosing the right F1 data source
-- **Part 2: Ingestion Pipeline** - Building production-ready data ingestion
-- **Part 3: dbt Transformations** - Creating analytical models
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/new-analysis`)
-3. Make your changes
-4. Add tests for new functionality
-5. Run `dbt test` to ensure data quality
-6. Submit a pull request
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Acknowledgments
-
-- [Jolpica Ergast API](http://ergast.com/mrd/) for providing comprehensive F1 data
-- [dbt](https://www.getdbt.com/) for the transformation framework
-- [FastF1](https://github.com/theOehrly/Fast-F1) community for F1 analytics inspiration
-
-
-
----
-
-## Legal Disclaimer
-
-This project is not affiliated with, endorsed by, or connected to Formula 1, the FIA, or any F1 teams or drivers. Formula 1, F1, and related trademarks are owned by Formula One Licensing B.V. This is an independent, non-commercial project for educational and analytical purposes only.
-
-The data used in this project is sourced from publicly available APIs and is used in compliance with their terms of service. This project does not redistribute official F1 data or content.
-=======
-# f1-data-analyzer
->>>>>>> b5afbb0d97cbd87d3621aed867395d06300e777b
